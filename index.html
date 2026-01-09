@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Stealth Vault Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        body { font-family: 'Inter', sans-serif; background: #000; color: white; margin: 0; overflow: hidden; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .premium-card { background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%); color: #000; }
+        .tab-content { display: none; height: 100vh; animation: fadeIn 0.3s ease; }
+        .active-tab { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Calculator Styling */
+        .calc-screen { height: 30vh; display: flex; flex-direction: column; justify-content: flex-end; text-align: right; padding: 20px; font-size: 3rem; font-weight: 300; }
+        .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; padding: 20px; }
+        .btn { height: 75px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; transition: 0.2s; cursor: pointer; }
+        .btn-num { background: #1c1c1e; }
+        .btn-op { background: #323232; color: #ff9f0a; }
+        .btn-eq { background: #ff9f0a; color: white; }
+        .btn:active { transform: scale(0.9); opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <div id="lock-screen" class="h-screen flex flex-col">
+        <div class="calc-screen" id="display">0</div>
+        <div class="calc-grid">
+            <div class="btn btn-op" onclick="reset()">AC</div>
+            <div class="btn btn-op">+/-</div>
+            <div class="btn btn-op">%</div>
+            <div class="btn btn-op">÷</div>
+            <div class="btn btn-num" onclick="press('7')">7</div>
+            <div class="btn btn-num" onclick="press('8')">8</div>
+            <div class="btn btn-num" onclick="press('9')">9</div>
+            <div class="btn btn-op">×</div>
+            <div class="btn btn-num" onclick="press('4')">4</div>
+            <div class="btn btn-num" onclick="press('5')">5</div>
+            <div class="btn btn-num" onclick="press('6')">6</div>
+            <div class="btn btn-op">-</div>
+            <div class="btn btn-num" onclick="press('1')">1</div>
+            <div class="btn btn-num" onclick="press('2')">2</div>
+            <div class="btn btn-num" onclick="press('3')">3</div>
+            <div class="btn btn-op">+</div>
+            <div class="btn btn-num" style="grid-column: span 2; border-radius: 40px;" onclick="press('0')">0</div>
+            <div class="btn btn-num">.</div>
+            <div class="btn btn-eq" onclick="verify()">=</div>
+        </div>
+        <p class="text-center text-gray-700 text-xs mb-4">Hint: Secret code is 2599</p>
+    </div>
+
+    <div id="main-app" class="hidden h-screen flex flex-col">
+        <div class="p-6 flex justify-between items-center border-b border-gray-800">
+            <div>
+                <p class="text-gray-400 text-xs">Welcome Back,</p>
+                <h2 class="text-xl font-bold">Stealth Vault Pro</h2>
+            </div>
+            <div onclick="showTab('premium')" class="premium-card px-4 py-1 rounded-full text-xs font-bold shadow-lg">PRO</div>
+        </div>
+
+        <div id="home" class="tab-content active-tab p-6 overflow-y-auto">
+            <div class="grid grid-cols-2 gap-4">
+                <div class="glass p-6 rounded-3xl text-center">
+                    <i class="fa-solid fa-camera text-blue-400 text-3xl mb-3"></i>
+                    <p class="text-sm">Secret Photos</p>
+                </div>
+                <div class="glass p-6 rounded-3xl text-center">
+                    <i class="fa-solid fa-video text-purple-400 text-3xl mb-3"></i>
+                    <p class="text-sm">Hidden Videos</p>
+                </div>
+                <div class="glass p-6 rounded-3xl text-center">
+                    <i class="fa-solid fa-file-invoice text-green-400 text-3xl mb-3"></i>
+                    <p class="text-sm">Bank Docs</p>
+                </div>
+                <div class="glass p-6 rounded-3xl text-center">
+                    <i class="fa-solid fa-user-secret text-red-400 text-3xl mb-3"></i>
+                    <p class="text-sm">Intruders</p>
+                </div>
+            </div>
+            
+            <div class="mt-8 glass p-5 rounded-3xl flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold">Cloud Backup</h3>
+                    <p class="text-xs text-gray-400">Not synced (Premium only)</p>
+                </div>
+                <button onclick="showTab('premium')" class="bg-blue-600 px-4 py-2 rounded-xl text-xs">Sync Now</button>
+            </div>
+        </div>
+
+        <div id="premium" class="tab-content p-6 overflow-y-auto">
+            <h2 class="text-2xl font-black mb-2 text-center">UPGRADE TO PRO</h2>
+            <p class="text-gray-400 text-center text-sm mb-8">Remove all limits and enable cloud stealth.</p>
+            
+            <div class="space-y-4">
+                <label class="block glass p-5 rounded-2xl border-2 border-transparent" id="p1" onclick="selectPlan('p1', 25)">
+                    <div class="flex justify-between items-center">
+                        <span>Weekly Pass</span>
+                        <span class="font-bold text-lg">₹25</span>
+                    </div>
+                </label>
+                <label class="block glass p-5 rounded-2xl border-2 border-yellow-500" id="p2" onclick="selectPlan('p2', 99)">
+                    <div class="flex justify-between items-center">
+                        <span>Monthly Saver</span>
+                        <span class="font-bold text-lg">₹99</span>
+                    </div>
+                </label>
+                <label class="block glass p-5 rounded-2xl border-2 border-transparent" id="p3" onclick="selectPlan('p3', 899)">
+                    <div class="flex justify-between items-center">
+                        <span>Yearly Unlimited</span>
+                        <span class="font-bold text-lg">₹899</span>
+                    </div>
+                </label>
+            </div>
+
+            <button onclick="payNow()" class="w-full premium-card py-4 rounded-2xl font-bold mt-10 shadow-xl active:scale-95 transition">PAY SECURELY</button>
+            <p class="text-center text-[10px] text-gray-500 mt-4 text-uppercase">Encrypted by StealthPay</p>
+        </div>
+
+        <div class="fixed bottom-0 w-full glass flex justify-around p-5 rounded-t-3xl">
+            <i class="fa-solid fa-grid-2 text-xl opacity-100" onclick="showTab('home')"></i>
+            <i class="fa-solid fa-crown text-xl opacity-50" onclick="showTab('premium')"></i>
+            <i class="fa-solid fa-gear text-xl opacity-50"></i>
+        </div>
+    </div>
+
+    <script>
+        let input = "";
+        const correctPin = "2599"; // ISSE APP KHULEGI
+
+        function press(num) {
+            input += num;
+            document.getElementById('display').innerText = input;
+        }
+
+        function reset() {
+            input = "";
+            document.getElementById('display').innerText = "0";
+        }
+
+        function verify() {
+            if(input === correctPin) {
+                document.getElementById('lock-screen').style.display = 'none';
+                document.getElementById('main-app').classList.remove('hidden');
+            } else {
+                alert("Incorrect PIN. Try 2599");
+                reset();
+            }
+        }
+
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active-tab'));
+            document.getElementById(tabId).classList.add('active-tab');
+        }
+
+        function selectPlan(id, price) {
+            document.querySelectorAll('label').forEach(l => l.style.borderColor = 'transparent');
+            document.getElementById(id).style.borderColor = '#FFD700';
+        }
+
+        function payNow() {
+            alert("Redirecting to Secure Payment Gateway... (₹25/₹99/₹899)");
+            // Yahan aap apna UPI link ya Razorpay link daal sakte hain
+        }
+    </script>
+</body>
+</html>
